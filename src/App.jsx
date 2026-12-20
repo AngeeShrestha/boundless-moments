@@ -47,6 +47,9 @@ import wedding4 from './assets/wedding4.jpg';
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
+// Uploaded images are stored as "/uploads/..." so they need the backend address in front
+const imgSrc = (url) => (url && url.startsWith("/uploads/") ? `${API}${url}` : url);
+
 /* ================= NAV ================= */
 
 function Nav() {
@@ -241,31 +244,29 @@ function Contact() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState('');
 
-async function submit(e) {
-  e.preventDefault();
-  setStatus("Sending...");
+  async function submit(e) {
+    e.preventDefault();
+    setStatus("Sending...");
 
-  try {
-    const res = await fetch(`${API}/api/contact`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
+    try {
+      const res = await fetch(`${API}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
 
-    if (!res.ok) {
-      throw new Error("Server error");
+      if (!res.ok) {
+        throw new Error("Server error");
+      }
+
+      setStatus("Message sent successfully!");
+      setForm({ name: "", email: "", message: "" });
+
+    } catch (error) {
+      console.error("Contact form error:", error);
+      setStatus("Backend not available. Please try later.");
     }
-
-    setStatus("Message sent successfully!");
-    setForm({ name: "", email: "", message: "" });
-
-  } catch (error) {
-    console.error("Contact form error:", error);
-    setStatus("Backend not available. Please try later.");
   }
-}
-
-
 
   return (
     <main className="max-w-3xl mx-auto px-6 py-12">
@@ -341,37 +342,57 @@ function AdminGate({ items, setItems }) {
 
 function Admin({ items, setItems, onLogout }) {
   const [title, setTitle] = useState('');
-  const [image, setImage] = useState('');
+  const [file, setFile] = useState(null);
+  const [inputKey, setInputKey] = useState(0); // changing this key clears the file input
   const [tags, setTags] = useState('');
+  const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
 
-  const authHeaders = () => ({
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${localStorage.getItem("token")}`
-  });
-
   async function add() {
-    const res = await fetch(`${API}/api/gallery`, {
-      method: "POST",
-      headers: authHeaders(),
-      body: JSON.stringify({ title, imageUrl: image, category: tags })
-    });
+    if (!title || !file) {
+      alert("Title and image are required");
+      return;
+    }
 
-    if (res.status === 401 || res.status === 403) { onLogout(); return; }
-    if (!res.ok) { alert("Could not add item"); return; }
+    const formData = new FormData();
+    formData.append("title", title);
+    formData.append("category", tags);
+    formData.append("image", file);
 
-    const data = await res.json();
-    setItems(prev => [{
-      id: data._id,
-      title: data.title,
-      image: data.imageUrl,
-      description: 'New project',
-      tags: data.category.split(',').map(t => t.trim())
-    }, ...prev]);
+    setBusy(true);
+    try {
+      const res = await fetch(`${API}/api/gallery`, {
+        method: "POST",
+        // no Content-Type here: the browser sets it automatically for file uploads
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        body: formData
+      });
 
-    setTitle('');
-    setImage('');
-    setTags('');
+      if (res.status === 401 || res.status === 403) { onLogout(); return; }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.message || "Could not add item");
+        return;
+      }
+
+      const data = await res.json();
+      setItems(prev => [{
+        id: data._id,
+        title: data.title,
+        image: imgSrc(data.imageUrl),
+        description: 'New project',
+        tags: data.category ? data.category.split(',').map(t => t.trim()) : []
+      }, ...prev]);
+
+      setTitle('');
+      setTags('');
+      setFile(null);
+      setInputKey(k => k + 1);
+    } catch {
+      alert("Backend not available. Please try later.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function remove(id) {
@@ -379,7 +400,7 @@ function Admin({ items, setItems, onLogout }) {
 
     const res = await fetch(`${API}/api/gallery/${id}`, {
       method: "DELETE",
-      headers: authHeaders()
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
     });
 
     if (res.status === 401 || res.status === 403) { onLogout(); return; }
@@ -390,6 +411,7 @@ function Admin({ items, setItems, onLogout }) {
     }
   }
 
+  // only items added through the admin panel (string ids) can be deleted
   const deletable = items.filter(it => typeof it.id === 'string');
 
   return (
@@ -397,9 +419,17 @@ function Admin({ items, setItems, onLogout }) {
       <h2 className="text-3xl font-bold mb-4">Admin Panel</h2>
       <div className="grid gap-3">
         <input placeholder="Title" value={title} onChange={e => setTitle(e.target.value)} className="p-3 border rounded" />
-        <input placeholder="Image URL" value={image} onChange={e => setImage(e.target.value)} className="p-3 border rounded" />
+        <input
+          key={inputKey}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          onChange={e => setFile(e.target.files[0] || null)}
+          className="p-3 border rounded"
+        />
         <input placeholder="Tags (comma separated)" value={tags} onChange={e => setTags(e.target.value)} className="p-3 border rounded" />
-        <button onClick={add} className="bg-green-600 text-white py-2 rounded">Add Item</button>
+        <button onClick={add} disabled={busy} className="bg-green-600 text-white py-2 rounded disabled:opacity-60">
+          {busy ? "Uploading..." : "Add Item"}
+        </button>
         <button onClick={() => navigate('/')} className="border py-2 rounded">Exit</button>
         <button onClick={onLogout} className="border border-red-600 text-red-600 py-2 rounded">Logout</button>
       </div>
@@ -433,17 +463,16 @@ export default function App() {
         const mapped = data.map(item => ({
           id: item._id,
           title: item.title,
-          image: item.imageUrl,
+          image: imgSrc(item.imageUrl),
           description: 'Gallery item',
-          tags: item.category ? item.category.split(',') : []
+          tags: item.category ? item.category.split(',').map(t => t.trim()) : []
         }));
         if (mapped.length > 0) {
-  setItems(prev => [...mapped, ...sampleItems()]);
-}
+          setItems([...mapped, ...sampleItems()]);
+        }
       })
       .catch(() => console.warn("Backend unavailable, using sample data"));
   }, []);
-
 
   return (
     <Router>

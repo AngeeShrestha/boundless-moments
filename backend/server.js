@@ -6,6 +6,7 @@ import { adminAuth } from "./authMiddleware.js";
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import multer from "multer";
 
 const app = express();
 app.use(cors());
@@ -50,6 +51,34 @@ app.post("/api/admin/gallery", adminAuth, (req, res) => {
   res.json({ message: "Admin access granted. Item processed." });
 });
 
+/* -------------------- UPLOAD SETUP -------------------- */
+
+const uploadsDir = "uploads";
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir);
+
+// make uploaded files reachable at http://localhost:5000/uploads/<filename>
+app.use("/uploads", express.static(uploadsDir));
+
+const storage = multer.diskStorage({
+  destination: uploadsDir,
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, `${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`);
+  },
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
+  fileFilter: (req, file, cb) => {
+    if (["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only JPG, PNG or WEBP images are allowed"));
+    }
+  },
+});
+
 /* -------------------- GALLERY ROUTES -------------------- */
 
 const galleryFile = path.join("data", "gallery.json");
@@ -62,17 +91,20 @@ app.get("/api/gallery", (req, res) => {
 });
 
 // Admin only: add a gallery item
-app.post("/api/gallery", adminAuth, (req, res) => {
+app.post("/api/gallery", adminAuth, upload.single("image"), (req, res) => {
   const { title, imageUrl, category } = req.body;
 
-  if (!title || !imageUrl) {
-    return res.status(400).json({ message: "Title and image URL required" });
+  // uploaded file wins; pasting a URL still works as a fallback
+  const finalImage = req.file ? `/uploads/${req.file.filename}` : imageUrl;
+
+  if (!title || !finalImage) {
+    return res.status(400).json({ message: "Title and image required" });
   }
 
   const newItem = {
     _id: Date.now().toString(),
     title,
-    imageUrl,
+    imageUrl: finalImage,
     category: category || "",
   };
 
@@ -86,13 +118,19 @@ app.post("/api/gallery", adminAuth, (req, res) => {
 // Admin only: delete a gallery item
 app.delete("/api/gallery/:id", adminAuth, (req, res) => {
   const items = JSON.parse(fs.readFileSync(galleryFile));
-  const remaining = items.filter(item => item._id !== req.params.id);
+  const removed = items.find(item => item._id === req.params.id);
 
-  if (remaining.length === items.length) {
+  if (!removed) {
     return res.status(404).json({ message: "Item not found" });
   }
 
+  const remaining = items.filter(item => item._id !== req.params.id);
   fs.writeFileSync(galleryFile, JSON.stringify(remaining, null, 2));
+
+  if (removed.imageUrl?.startsWith("/uploads/")) {
+    fs.unlink(path.join(uploadsDir, path.basename(removed.imageUrl)), () => {});
+  }
+
   res.json({ message: "Item deleted" });
 });
 
@@ -115,6 +153,10 @@ app.post("/api/login", (req, res) => {
   );
 
   res.json({ token });
+});
+
+app.use((err, req, res, next) => {
+  res.status(400).json({ message: err.message || "Something went wrong" });
 });
 
 const PORT = process.env.PORT || 5000;
