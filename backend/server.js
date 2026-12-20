@@ -117,7 +117,7 @@ app.post("/api/login", (req, res) => {
   res.json({ token });
 });
 
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Backend running on http://localhost:${PORT}`);
 });

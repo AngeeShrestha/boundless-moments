@@ -45,6 +45,8 @@ import wedding2 from './assets/wedding2.jpg';
 import wedding3 from './assets/wedding3.jpg';
 import wedding4 from './assets/wedding4.jpg';
 
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 /* ================= NAV ================= */
 
 function Nav() {
@@ -244,7 +246,7 @@ async function submit(e) {
   setStatus("Sending...");
 
   try {
-    const res = await fetch("http://localhost:5000/api/contact", {
+    const res = await fetch(`${API}/api/contact`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
@@ -293,7 +295,7 @@ function Login({ onLogin }) {
     e.preventDefault();
     setError('');
     try {
-      const res = await fetch("http://localhost:5000/api/login", {
+      const res = await fetch(`${API}/api/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password })
@@ -349,7 +351,7 @@ function Admin({ items, setItems, onLogout }) {
   });
 
   async function add() {
-    const res = await fetch("http://localhost:5000/api/gallery", {
+    const res = await fetch(`${API}/api/gallery`, {
       method: "POST",
       headers: authHeaders(),
       body: JSON.stringify({ title, imageUrl: image, category: tags })
@@ -375,7 +377,7 @@ function Admin({ items, setItems, onLogout }) {
   async function remove(id) {
     if (!window.confirm("Delete this item?")) return;
 
-    const res = await fetch(`http://localhost:5000/api/gallery/${id}`, {
+    const res = await fetch(`${API}/api/gallery/${id}`, {
       method: "DELETE",
       headers: authHeaders()
     });
@@ -425,7 +427,7 @@ export default function App() {
   const [items, setItems] = useState(sampleItems());
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/gallery")
+    fetch(`${API}/api/gallery`)
       .then(res => res.json())
       .then(data => {
         const mapped = data.map(item => ({
