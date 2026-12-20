@@ -467,9 +467,17 @@ function sampleItems() {
     { id: 3, title: 'City Portrait 3', image: city3, description: 'Natural light portrait.', tags: ['Portrait'] },
     { id: 4, title: 'City Portrait 4', image: city4, description: 'Dramatic city atmosphere.', tags: ['Urban', 'Street'] },
     { id: 5, title: 'Event Highlight', image: event1, description: 'Event coverage.', tags: ['Event'] },
-    { id: 6, title: 'Commercial Campaign', image: commercial1, description: 'Professional shoot.', tags: ['Commercial'] },
-    { id: 7, title: 'Product Shoot', image: product1, description: 'High-end product.', tags: ['Product'] },
-    { id: 8, title: 'Wedding Moment', image: wedding1, description: 'Wedding capture.', tags: ['Wedding'] }
-    
+    { id: 6, title: 'Event Moments', image: event2, description: 'Candid event moments.', tags: ['Event'] },
+    { id: 7, title: 'Commercial Campaign', image: commercial1, description: 'Professional shoot.', tags: ['Commercial'] },
+    { id: 8, title: 'Product Shoot 1', image: product1, description: 'High-end product.', tags: ['Product'] },
+    { id: 9, title: 'Product Shoot 2', image: product2, description: 'Studio product lighting.', tags: ['Product'] },
+    { id: 10, title: 'Product Shoot 3', image: product3, description: 'Clean product composition.', tags: ['Product'] },
+    { id: 11, title: 'Urban Scene 1', image: urban1, description: 'Street photography.', tags: ['Urban', 'Street'] },
+    { id: 12, title: 'Urban Scene 2', image: urban2, description: 'City life.', tags: ['Urban'] },
+    { id: 13, title: 'Urban Scene 3', image: urban3, description: 'Urban architecture.', tags: ['Urban', 'City'] },
+    { id: 14, title: 'Wedding Moment', image: wedding1, description: 'Wedding capture.', tags: ['Wedding'] },
+    { id: 15, title: 'Wedding Details', image: wedding2, description: 'Wedding details.', tags: ['Wedding'] },
+    { id: 16, title: 'Wedding Portrait', image: wedding3, description: 'Couple portrait.', tags: ['Wedding', 'Portrait'] },
+    { id: 17, title: 'Wedding Celebration', image: wedding4, description: 'Celebration shots.', tags: ['Wedding', 'Event'] }
   ];
 }
