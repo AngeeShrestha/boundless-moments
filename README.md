@@ -1,16 +1,69 @@
-# React + Vite
+# Boundless Moments
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A photography portfolio website built with React and Express. Visitors can browse the portfolio, filter and view the gallery, and send messages. An admin can log in to add and delete gallery items.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Responsive portfolio and gallery pages with tag filtering and a fullscreen lightbox
+- Contact form that saves messages on the server
+- Admin login using bcrypt-hashed passwords and JWT authentication
+- Admin panel to add and delete gallery items (protected API routes)
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Frontend:** React, Vite, Tailwind CSS, React Router, Framer Motion
+- **Backend:** Node.js, Express, JSON-file storage
+- **Auth:** bcryptjs, jsonwebtoken
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### 1. Clone and install
+
+```bash
+git clone https://github.com/AngeeShrestha/boundless-moments.git
+cd boundless-moments
+npm install
+cd backend
+npm install
+```
+
+### 2. Set up the backend environment
+
+Copy `backend/.env.example` to `backend/.env` and fill in the values.
+
+To create the admin password hash:
+
+```bash
+node -e "console.log(require('bcryptjs').hashSync('your-password', 10))"
+```
+
+### 3. Run it
+
+Backend (from the `backend` folder):
+
+```bash
+node server.js
+```
+
+Frontend (from the project root, in a second terminal):
+
+```bash
+npm run dev
+```
+
+Open the URL Vite prints (usually http://localhost:5173). The admin panel is at `/admin`.
+
+## Project Structure
+
+```
+boundless-moments/
+├── src/          # React frontend
+├── public/
+└── backend/      # Express API (server.js, authMiddleware.js, data/)
+```
+
+## Future Improvements
+
+- Image uploads instead of image URLs
+- Move storage to MongoDB
+- Deploy frontend and backend online
