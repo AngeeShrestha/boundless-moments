@@ -1,23 +1,60 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import fs from "fs";
 import path from "path";
-import { adminAuth } from "./authMiddleware.js";
-import "dotenv/config";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import multer from "multer";
+import { adminAuth } from "./authMiddleware.js";
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// File storage for contact messages
-const contactsFile = path.join("data", "contacts.json");
+/* -------------------- DATA FILES -------------------- */
 
-// Ensure file exists
 if (!fs.existsSync("data")) fs.mkdirSync("data");
+
+const contactsFile = path.join("data", "contacts.json");
 if (!fs.existsSync(contactsFile)) fs.writeFileSync(contactsFile, "[]");
+
+const galleryFile = path.join("data", "gallery.json");
+if (!fs.existsSync(galleryFile)) fs.writeFileSync(galleryFile, "[]");
+
+/* -------------------- UPLOAD SETUP -------------------- */
+
+const uploadsDir = "uploads";
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir);
+
+// make uploaded files reachable at http://localhost:5000/uploads/<filename>
+app.use("/uploads", express.static(uploadsDir));
+
+// extension comes from the verified mimetype, not from the user's filename
+const extByMime = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+};
+
+const storage = multer.diskStorage({
+  destination: uploadsDir,
+  filename: (req, file, cb) => {
+    cb(null, `${Date.now()}-${Math.round(Math.random() * 1e6)}${extByMime[file.mimetype]}`);
+  },
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
+  fileFilter: (req, file, cb) => {
+    if (extByMime[file.mimetype]) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only JPG, PNG or WEBP images are allowed"));
+    }
+  },
+});
 
 /* -------------------- PUBLIC ROUTES -------------------- */
 
@@ -44,94 +81,10 @@ app.post("/api/contact", (req, res) => {
   res.status(201).json({ message: "Message stored successfully" });
 });
 
-/* -------------------- ADMIN ROUTES -------------------- */
-
-// Example protected admin route
-app.post("/api/admin/gallery", adminAuth, (req, res) => {
-  res.json({ message: "Admin access granted. Item processed." });
-});
-
-/* -------------------- UPLOAD SETUP -------------------- */
-
-const uploadsDir = "uploads";
-if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir);
-
-// make uploaded files reachable at http://localhost:5000/uploads/<filename>
-app.use("/uploads", express.static(uploadsDir));
-
-const storage = multer.diskStorage({
-  destination: uploadsDir,
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`);
-  },
-});
-
-const upload = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
-  fileFilter: (req, file, cb) => {
-    if (["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
-      cb(null, true);
-    } else {
-      cb(new Error("Only JPG, PNG or WEBP images are allowed"));
-    }
-  },
-});
-
-/* -------------------- GALLERY ROUTES -------------------- */
-
-const galleryFile = path.join("data", "gallery.json");
-if (!fs.existsSync(galleryFile)) fs.writeFileSync(galleryFile, "[]");
-
-// Public: get all gallery items
+// Get all gallery items
 app.get("/api/gallery", (req, res) => {
   const items = JSON.parse(fs.readFileSync(galleryFile));
   res.json(items);
-});
-
-// Admin only: add a gallery item
-app.post("/api/gallery", adminAuth, upload.single("image"), (req, res) => {
-  const { title, imageUrl, category } = req.body;
-
-  // uploaded file wins; pasting a URL still works as a fallback
-  const finalImage = req.file ? `/uploads/${req.file.filename}` : imageUrl;
-
-  if (!title || !finalImage) {
-    return res.status(400).json({ message: "Title and image required" });
-  }
-
-  const newItem = {
-    _id: Date.now().toString(),
-    title,
-    imageUrl: finalImage,
-    category: category || "",
-  };
-
-  const items = JSON.parse(fs.readFileSync(galleryFile));
-  items.push(newItem);
-  fs.writeFileSync(galleryFile, JSON.stringify(items, null, 2));
-
-  res.status(201).json(newItem);
-});
-
-// Admin only: delete a gallery item
-app.delete("/api/gallery/:id", adminAuth, (req, res) => {
-  const items = JSON.parse(fs.readFileSync(galleryFile));
-  const removed = items.find(item => item._id === req.params.id);
-
-  if (!removed) {
-    return res.status(404).json({ message: "Item not found" });
-  }
-
-  const remaining = items.filter(item => item._id !== req.params.id);
-  fs.writeFileSync(galleryFile, JSON.stringify(remaining, null, 2));
-
-  if (removed.imageUrl?.startsWith("/uploads/")) {
-    fs.unlink(path.join(uploadsDir, path.basename(removed.imageUrl)), () => {});
-  }
-
-  res.json({ message: "Item deleted" });
 });
 
 /* -------------------- LOGIN -------------------- */
@@ -155,9 +108,62 @@ app.post("/api/login", (req, res) => {
   res.json({ token });
 });
 
+/* -------------------- ADMIN ROUTES -------------------- */
+
+// Add a gallery item (login required, then file upload)
+app.post("/api/gallery", adminAuth, upload.single("image"), (req, res) => {
+  const { title, imageUrl, category } = req.body;
+
+  // uploaded file wins; pasting a URL still works as a fallback
+  const finalImage = req.file ? `/uploads/${req.file.filename}` : imageUrl;
+
+  if (!title || !finalImage) {
+    // don't leave an orphan file behind if validation fails
+    if (req.file) fs.unlink(req.file.path, () => {});
+    return res.status(400).json({ message: "Title and image required" });
+  }
+
+  const newItem = {
+    _id: Date.now().toString(),
+    title,
+    imageUrl: finalImage,
+    category: category || "",
+  };
+
+  const items = JSON.parse(fs.readFileSync(galleryFile));
+  items.push(newItem);
+  fs.writeFileSync(galleryFile, JSON.stringify(items, null, 2));
+
+  res.status(201).json(newItem);
+});
+
+// Delete a gallery item (and its uploaded image file)
+app.delete("/api/gallery/:id", adminAuth, (req, res) => {
+  const items = JSON.parse(fs.readFileSync(galleryFile));
+  const removed = items.find(item => item._id === req.params.id);
+
+  if (!removed) {
+    return res.status(404).json({ message: "Item not found" });
+  }
+
+  const remaining = items.filter(item => item._id !== req.params.id);
+  fs.writeFileSync(galleryFile, JSON.stringify(remaining, null, 2));
+
+  if (removed.imageUrl?.startsWith("/uploads/")) {
+    fs.unlink(path.join(uploadsDir, path.basename(removed.imageUrl)), () => {});
+  }
+
+  res.json({ message: "Item deleted" });
+});
+
+/* -------------------- ERROR HANDLER -------------------- */
+
+// catches multer errors (wrong file type, file too big, etc.)
 app.use((err, req, res, next) => {
   res.status(400).json({ message: err.message || "Something went wrong" });
 });
+
+/* -------------------- START -------------------- */
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
