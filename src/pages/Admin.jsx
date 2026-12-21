@@ -24,8 +24,8 @@ function AdminPanel({ items, setItems, onLogout }) {
 
   const tabClass = active =>
     active
-      ? "border-b-2 border-slate-900 pb-2 font-semibold text-slate-900"
-      : "pb-2 text-slate-500 hover:text-slate-900 transition";
+      ? "border-b-2 border-stone-900 pb-2 font-semibold text-stone-900"
+      : "pb-2 text-stone-500 hover:text-stone-900 transition";
 
   return (
     <main className="max-w-4xl mx-auto px-6 py-12">
@@ -44,7 +44,7 @@ function AdminPanel({ items, setItems, onLogout }) {
         </div>
       </div>
 
-      <div className="mb-8 flex gap-8 border-b border-slate-200">
+      <div className="mb-8 flex gap-8 border-b border-stone-200">
         <button onClick={() => setTab('gallery')} className={tabClass(tab === 'gallery')}>
           Gallery
         </button>

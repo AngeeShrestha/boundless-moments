@@ -30,7 +30,7 @@ export default function Nav() {
     <nav
       className={`fixed inset-x-0 top-0 z-30 transition-colors duration-300 ${
         solid
-          ? 'bg-white/90 text-slate-800 shadow-sm backdrop-blur-lg'
+          ? 'bg-paper-glass text-stone-800 shadow-sm backdrop-blur-lg'
           : 'bg-transparent text-white'
       }`}
     >
@@ -84,7 +84,7 @@ export default function Nav() {
 
       {/* mobile menu panel */}
       {menuOpen && (
-        <div className="border-t border-slate-200 bg-white text-slate-800 md:hidden">
+        <div className="border-t border-stone-200 bg-paper text-stone-800 md:hidden">
           <div className="mx-auto flex max-w-7xl flex-col px-6 py-4">
             {pages.map(page => (
               <NavLink
@@ -93,7 +93,7 @@ export default function Nav() {
                 end={page === 'Home'}
                 className={({ isActive }) =>
                   `py-3 text-sm font-medium uppercase tracking-[0.2em] ${
-                    isActive ? 'text-slate-900' : 'text-slate-500'
+                    isActive ? 'text-stone-900' : 'text-stone-500'
                   }`
                 }
               >

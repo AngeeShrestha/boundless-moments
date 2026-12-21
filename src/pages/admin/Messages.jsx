@@ -30,17 +30,17 @@ export default function Messages({ authFetch }) {
     }
   }
 
-  if (messages === null) return <p className="text-slate-500">Loading messages...</p>;
+  if (messages === null) return <p className="text-stone-500">Loading messages...</p>;
 
   return (
     <>
       <h3 className="mb-3 text-xl font-bold">
-        Messages {messages.length > 0 && <span className="text-slate-400">({messages.length})</span>}
+        Messages {messages.length > 0 && <span className="text-stone-400">({messages.length})</span>}
       </h3>
 
       {error && <p className="mb-3 text-red-600">{error}</p>}
       {!error && messages.length === 0 && (
-        <p className="text-slate-500">No messages yet. They will show up here when visitors use the contact form.</p>
+        <p className="text-stone-500">No messages yet. They will show up here when visitors use the contact form.</p>
       )}
 
       <div className="grid gap-4">
@@ -51,20 +51,20 @@ export default function Messages({ authFetch }) {
                 <p className="font-semibold">{m.name}</p>
                 <a
                   href={`mailto:${m.email}?subject=Re: Your message to Boundless Moments`}
-                  className="text-sm text-slate-600 underline"
+                  className="text-sm text-stone-600 underline"
                 >
                   {m.email}
                 </a>
               </div>
-              <p className="text-xs text-slate-400">{new Date(m.date).toLocaleString()}</p>
+              <p className="text-xs text-stone-400">{new Date(m.date).toLocaleString()}</p>
             </div>
 
-            <p className="mt-4 whitespace-pre-wrap text-slate-700">{m.message}</p>
+            <p className="mt-4 whitespace-pre-wrap text-stone-700">{m.message}</p>
 
             <div className="mt-4 flex gap-3">
               <a
                 href={`mailto:${m.email}?subject=Re: Your message to Boundless Moments`}
-                className="rounded bg-slate-900 px-4 py-1.5 text-sm text-white"
+                className="rounded bg-stone-900 px-4 py-1.5 text-sm text-white"
               >
                 Reply by email
               </a>

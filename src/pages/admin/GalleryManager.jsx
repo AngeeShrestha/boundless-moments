@@ -110,31 +110,31 @@ export default function GalleryManager({ items, setItems, authFetch }) {
     <>
       <h3 className="mb-3 text-xl font-bold">Add a photo</h3>
       <div className="grid gap-3">
-        <input placeholder="Title" value={title} onChange={e => setTitle(e.target.value)} className="p-3 border rounded" />
+        <input placeholder="Title" value={title} onChange={e => setTitle(e.target.value)} className="p-3 border border-stone-300 bg-white/70 rounded focus:outline-none focus:border-stone-900" />
         <input
           key={inputKey}
           type="file"
           accept="image/png,image/jpeg,image/webp"
           onChange={e => setFile(e.target.files[0] || null)}
-          className="p-3 border rounded"
+          className="p-3 border border-stone-300 bg-white/70 rounded focus:outline-none focus:border-stone-900"
         />
-        <input placeholder="Tags (comma separated)" value={tags} onChange={e => setTags(e.target.value)} className="p-3 border rounded" />
+        <input placeholder="Tags (comma separated)" value={tags} onChange={e => setTags(e.target.value)} className="p-3 border border-stone-300 bg-white/70 rounded focus:outline-none focus:border-stone-900" />
         <button onClick={add} disabled={busy} className="bg-green-600 text-white py-2 rounded disabled:opacity-60">
           {busy ? "Uploading..." : "Add Item"}
         </button>
       </div>
 
       <h3 className="mt-12 mb-3 text-xl font-bold">Your photos</h3>
-      {manageable.length === 0 && <p className="text-slate-500">Nothing added yet.</p>}
+      {manageable.length === 0 && <p className="text-stone-500">Nothing added yet.</p>}
 
       <div className="grid gap-3">
         {manageable.map(it =>
           edit?.id === it.id ? (
             /* ---- editing this photo ---- */
-            <div key={it.id} className="grid gap-3 rounded border-2 border-slate-900 p-4">
+            <div key={it.id} className="grid gap-3 rounded border-2 border-stone-900 p-4">
               <div className="flex items-center gap-4">
                 <img src={it.image} alt={it.title} className="h-20 w-20 rounded object-cover" />
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-stone-500">
                   Current photo. Choose a new one below only if you want to replace it.
                 </p>
               </div>
@@ -142,25 +142,25 @@ export default function GalleryManager({ items, setItems, authFetch }) {
                 placeholder="Title"
                 value={edit.title}
                 onChange={e => setEdit({ ...edit, title: e.target.value })}
-                className="p-3 border rounded"
+                className="p-3 border border-stone-300 bg-white/70 rounded focus:outline-none focus:border-stone-900"
               />
               <input
                 placeholder="Tags (comma separated)"
                 value={edit.tags}
                 onChange={e => setEdit({ ...edit, tags: e.target.value })}
-                className="p-3 border rounded"
+                className="p-3 border border-stone-300 bg-white/70 rounded focus:outline-none focus:border-stone-900"
               />
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 onChange={e => setEdit({ ...edit, file: e.target.files[0] || null })}
-                className="p-3 border rounded"
+                className="p-3 border border-stone-300 bg-white/70 rounded focus:outline-none focus:border-stone-900"
               />
               <div className="flex gap-3">
                 <button
                   onClick={saveEdit}
                   disabled={saving}
-                  className="flex-1 rounded bg-slate-900 py-2 text-white disabled:opacity-60"
+                  className="flex-1 rounded bg-stone-900 py-2 text-white disabled:opacity-60"
                 >
                   {saving ? "Saving..." : "Save changes"}
                 </button>
@@ -179,11 +179,11 @@ export default function GalleryManager({ items, setItems, authFetch }) {
               <img src={it.image} alt={it.title} className="h-16 w-16 rounded object-cover" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{it.title}</p>
-                <p className="truncate text-sm text-slate-500">
+                <p className="truncate text-sm text-stone-500">
                   {it.tags.length ? it.tags.join(' · ') : 'No tags'}
                 </p>
               </div>
-              <button onClick={() => startEdit(it)} className="rounded border px-3 py-1 hover:bg-slate-50">
+              <button onClick={() => startEdit(it)} className="rounded border px-3 py-1 hover:bg-stone-50">
                 Edit
               </button>
               <button onClick={() => remove(it.id)} className="rounded bg-red-600 px-3 py-1 text-white">

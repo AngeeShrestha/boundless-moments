@@ -29,13 +29,13 @@ export default function Login({ onLogin }) {
 
   return (
     <main className="max-w-md mx-auto px-6 py-16">
-      <h2 className="text-3xl font-bold mb-4">Admin Login</h2>
+      <h2 className="font-display text-4xl font-semibold mb-4">Admin Login</h2>
       <form onSubmit={submit} className="grid gap-4">
         <input required placeholder="Username" value={username}
-          onChange={e => setUsername(e.target.value)} className="p-3 border rounded" />
+          onChange={e => setUsername(e.target.value)} className="p-3 border border-stone-300 bg-white/70 rounded focus:outline-none focus:border-stone-900" />
         <input required type="password" placeholder="Password" value={password}
-          onChange={e => setPassword(e.target.value)} className="p-3 border rounded" />
-        <button className="bg-slate-900 text-white py-2 rounded">Login</button>
+          onChange={e => setPassword(e.target.value)} className="p-3 border border-stone-300 bg-white/70 rounded focus:outline-none focus:border-stone-900" />
+        <button className="bg-stone-900 text-white py-2 rounded">Login</button>
         {error && <p className="text-red-600">{error}</p>}
       </form>
     </main>

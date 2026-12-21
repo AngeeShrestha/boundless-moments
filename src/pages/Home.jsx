@@ -30,7 +30,7 @@ export default function Home({ items }) {
   return (
     <>
       {/* ============ HERO ============ */}
-      <section className="relative flex min-h-screen items-end overflow-hidden bg-slate-950 text-white lg:items-center">
+      <section className="relative flex min-h-screen items-end overflow-hidden bg-stone-950 text-white lg:items-center">
         <motion.img
           src={heroMain}
           alt=""
@@ -78,7 +78,7 @@ export default function Home({ items }) {
           >
             <a
               href="#discover"
-              className="rounded-full bg-white px-8 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-slate-900 transition hover:bg-slate-200"
+              className="rounded-full bg-white px-8 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-stone-900 transition hover:bg-stone-200"
             >
               Explore the work
             </a>
@@ -111,7 +111,7 @@ export default function Home({ items }) {
         {/* scroll cue */}
         <a
           href="#discover"
-          className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-[0.62rem] uppercase tracking-[0.35em] text-white/70 transition hover:text-white"
+          className="absolute bottom-6 left-1/2 z-10 flex -transtone-x-1/2 flex-col items-center gap-2 text-[0.62rem] uppercase tracking-[0.35em] text-white/70 transition hover:text-white"
         >
           Scroll to discover
           <motion.span
@@ -132,13 +132,13 @@ export default function Home({ items }) {
           transition={{ duration: 0.8 }}
           className="mb-12 max-w-xl"
         >
-          <p className="mb-3 text-xs font-medium uppercase tracking-[0.35em] text-slate-500">
+          <p className="mb-3 text-xs font-medium uppercase tracking-[0.35em] text-accent">
             Discover
           </p>
-          <h2 className="font-display text-4xl font-semibold leading-tight text-slate-900 md:text-5xl">
+          <h2 className="font-display text-4xl font-semibold leading-tight text-stone-900 md:text-5xl">
             Choose a story to explore
           </h2>
-          <p className="mt-4 text-slate-600">
+          <p className="mt-4 text-stone-600">
             Every shoot has its own mood. Start with the one that speaks to you.
           </p>
         </motion.header>
@@ -155,7 +155,7 @@ export default function Home({ items }) {
             >
               <Link
                 to={`/gallery?tag=${s.tag}`}
-                className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-slate-200"
+                className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-stone-200"
               >
                 <img
                   src={s.cover}
@@ -178,20 +178,20 @@ export default function Home({ items }) {
       </section>
 
       {/* ============ LATEST WORK ============ */}
-      <section className="bg-stone-50 py-24">
+      <section className="bg-sand py-24">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-10 flex items-end justify-between gap-6">
             <div>
-              <p className="mb-3 text-xs font-medium uppercase tracking-[0.35em] text-slate-500">
+              <p className="mb-3 text-xs font-medium uppercase tracking-[0.35em] text-accent">
                 Latest work
               </p>
-              <h2 className="font-display text-4xl font-semibold text-slate-900 md:text-5xl">
+              <h2 className="font-display text-4xl font-semibold text-stone-900 md:text-5xl">
                 Fresh from the studio
               </h2>
             </div>
             <Link
               to="/gallery"
-              className="hidden shrink-0 border-b border-slate-900 pb-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-900 sm:block"
+              className="hidden shrink-0 border-b border-stone-900 pb-1 text-xs font-semibold uppercase tracking-[0.2em] text-stone-900 sm:block"
             >
               View full gallery →
             </Link>
@@ -204,17 +204,17 @@ export default function Home({ items }) {
                 to="/gallery"
                 className="group w-72 shrink-0 snap-start md:w-96"
               >
-                <div className="aspect-[3/4] overflow-hidden rounded-xl bg-slate-200">
+                <div className="aspect-[3/4] overflow-hidden rounded-xl bg-stone-200">
                   <img
                     src={it.image}
                     alt={it.title}
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                   />
                 </div>
-                <p className="font-display mt-4 text-2xl font-semibold text-slate-900">
+                <p className="font-display mt-4 text-2xl font-semibold text-stone-900">
                   {it.title}
                 </p>
-                <p className="text-sm text-slate-500">{(it.tags || []).join(' · ')}</p>
+                <p className="text-sm text-stone-500">{(it.tags || []).join(' · ')}</p>
               </Link>
             ))}
           </div>
@@ -222,7 +222,7 @@ export default function Home({ items }) {
       </section>
 
       {/* ============ CALL TO ACTION ============ */}
-      <section className="bg-white px-6 py-28 text-center">
+      <section className="px-6 py-28 text-center">
         <motion.div
           variants={rise}
           initial="hidden"
@@ -230,19 +230,19 @@ export default function Home({ items }) {
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
         >
-          <p className="mb-4 text-xs font-medium uppercase tracking-[0.35em] text-slate-500">
+          <p className="mb-4 text-xs font-medium uppercase tracking-[0.35em] text-accent">
             Let's work together
           </p>
-          <h2 className="font-display mx-auto max-w-3xl text-5xl font-semibold leading-tight text-slate-900 md:text-6xl">
+          <h2 className="font-display mx-auto max-w-3xl text-5xl font-semibold leading-tight text-stone-900 md:text-6xl">
             Have a story to tell?
           </h2>
-          <p className="mx-auto mt-6 max-w-lg text-slate-600">
+          <p className="mx-auto mt-6 max-w-lg text-stone-600">
             Tell us what you have in mind, a wedding, a portrait session, a brand
             shoot, and we'll take it from there.
           </p>
           <Link
             to="/contact"
-            className="mt-10 inline-block rounded-full bg-slate-900 px-9 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-slate-700"
+            className="mt-10 inline-block rounded-full bg-stone-900 px-9 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-stone-700"
           >
             Book a shoot
           </Link>

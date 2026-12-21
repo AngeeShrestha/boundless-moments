@@ -6,6 +6,7 @@ React frontend | Express backend
 
 import { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
 import { API, imgSrc } from './config';
 import sampleItems from './data/sampleItems';
@@ -19,30 +20,46 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import Admin from './pages/Admin';
 
-// Nav + page content + Footer. Lives inside <Router> so it can read the current URL.
+// Nav + animated page content + Footer. Lives inside <Router> so it can read the URL.
 function Layout({ items, setItems }) {
-  const { pathname, hash } = useLocation();
-  const isHome = pathname === '/';
-
-  // start each new page at the top (but let #anchor links do their own scrolling)
-  useEffect(() => {
-    if (!hash) window.scrollTo(0, 0);
-  }, [pathname, hash]);
+  const location = useLocation();
+  const isHome = location.pathname === '/';
+  const reduceMotion = useReducedMotion(); // respect "reduce motion" system setting
 
   return (
     <div className="flex min-h-screen flex-col">
       <Nav />
-      {/* the nav is fixed, so every page except the full-screen home hero needs top space */}
-      <div className={`flex-1 ${isHome ? '' : 'pt-16'}`}>
-        <Routes>
-          <Route path="/" element={<Home items={items} />} />
-          <Route path="/portfolio" element={<Portfolio items={items} />} />
-          <Route path="/gallery" element={<Gallery items={items} />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/admin" element={<Admin items={items} setItems={setItems} />} />
-        </Routes>
+
+      <div className="flex-1">
+        {/* "wait" = the old page fades out first, then the new page fades in */}
+        <AnimatePresence
+          mode="wait"
+          initial={false}
+          onExitComplete={() =>
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+          }
+        >
+          <motion.div
+            key={location.pathname}
+            // the nav is fixed, so every page except the full-screen home hero needs top space
+            className={isHome ? '' : 'pt-16'}
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+            transition={{ duration: 0.35, ease: 'easeOut' }}
+          >
+            <Routes location={location}>
+              <Route path="/" element={<Home items={items} />} />
+              <Route path="/portfolio" element={<Portfolio items={items} />} />
+              <Route path="/gallery" element={<Gallery items={items} />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/admin" element={<Admin items={items} setItems={setItems} />} />
+            </Routes>
+          </motion.div>
+        </AnimatePresence>
       </div>
+
       <Footer />
     </div>
   );

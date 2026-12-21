@@ -4,18 +4,23 @@ import Lightbox from 'yet-another-react-lightbox';
 import 'yet-another-react-lightbox/styles.css';
 
 export default function Gallery({ items }) {
-  // lets the home page link straight to a category, e.g. /gallery?tag=Wedding
-  const [searchParams] = useSearchParams();
-  const [filter, setFilter] = useState(searchParams.get('tag') || 'All');
+  // the selected tag lives in the URL (/gallery?tag=Wedding), so links from the
+  // home page and footer work, and a filtered view can be shared
+  const [searchParams, setSearchParams] = useSearchParams();
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
 
   const tags = ['All', ...new Set(items.flatMap(i => i.tags || []))];
-  const activeFilter = tags.includes(filter) ? filter : 'All';
+  const wanted = searchParams.get('tag') || 'All';
+  const activeFilter = tags.includes(wanted) ? wanted : 'All';
   const filtered =
     activeFilter === 'All'
       ? items
       : items.filter(i => (i.tags || []).includes(activeFilter));
+
+  function choose(tag) {
+    setSearchParams(tag === 'All' ? {} : { tag });
+  }
 
   return (
     <main className="max-w-7xl mx-auto px-6 py-16">
@@ -25,11 +30,11 @@ export default function Gallery({ items }) {
         {tags.map(t => (
           <button
             key={t}
-            onClick={() => setFilter(t)}
+            onClick={() => choose(t)}
             className={
               activeFilter === t
-                ? "bg-slate-900 text-white px-4 py-2 rounded-full"
-                : "bg-slate-100 px-4 py-2 rounded-full hover:bg-slate-200 transition"
+                ? "bg-stone-900 text-white px-4 py-2 rounded-full"
+                : "bg-sand px-4 py-2 rounded-full hover:bg-stone-200 transition"
             }
           >
             {t}

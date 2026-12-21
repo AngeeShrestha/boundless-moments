@@ -34,7 +34,7 @@ function Social({ href, label, children }) {
       target={href.startsWith('mailto:') ? undefined : '_blank'}
       rel="noopener noreferrer"
       aria-label={label}
-      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-slate-300 transition hover:border-white/60 hover:text-white"
+      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-stone-300 transition hover:border-white/60 hover:text-white"
     >
       {children}
     </a>
@@ -45,7 +45,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-slate-950 text-slate-400">
+    <footer className="bg-ink text-stone-400">
       <div className="mx-auto grid max-w-7xl gap-12 px-6 py-16 sm:grid-cols-2 lg:grid-cols-4">
         {/* brand */}
         <div>
@@ -132,7 +132,7 @@ export default function Footer() {
           </ul>
           <Link
             to="/contact"
-            className="mt-6 inline-block rounded-full border border-white/25 px-6 py-2 text-xs font-medium uppercase tracking-[0.2em] text-white transition hover:bg-white hover:text-slate-900"
+            className="mt-6 inline-block rounded-full border border-white/25 px-6 py-2 text-xs font-medium uppercase tracking-[0.2em] text-white transition hover:bg-white hover:text-stone-900"
           >
             Book a shoot
           </Link>

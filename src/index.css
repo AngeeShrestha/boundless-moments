@@ -2,14 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Warm "paper" palette: soft ivory page, sand sections, deep brown-black ink, bronze accent */
+:root {
+  --paper: #faf6f0;
+  --sand: #f2eadf;
+  --ink: #1f1a17;
+  --accent: #96562f;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-white text-slate-800 antialiased;
+    color: #292524;
     font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background-color: var(--paper);
+    /* soft warm light washing across the page instead of a flat colour */
+    background-image:
+      radial-gradient(1100px 520px at 8% -8%, rgba(236, 207, 170, 0.45), transparent 60%),
+      radial-gradient(900px 480px at 100% 4%, rgba(222, 196, 168, 0.35), transparent 58%),
+      radial-gradient(1000px 600px at 50% 110%, rgba(233, 214, 190, 0.5), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: #ead7bf;
+    color: var(--ink);
   }
 }
 
@@ -18,10 +39,31 @@
     font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   }
 
+  .bg-paper { background-color: var(--paper); }
+  .bg-paper-glass { background-color: rgb(250 246 240 / 0.88); }
+  .bg-sand { background-color: var(--sand); }
+  .bg-ink { background-color: var(--ink); }
+  .text-accent { color: var(--accent); }
+  .text-accent-soft { color: rgb(150 86 47 / 0.4); }
+  .text-paper { color: var(--paper); }
+  .bg-accent { background-color: var(--accent); }
+  .border-accent { border-color: var(--accent); }
+
   .no-scrollbar {
     scrollbar-width: none;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* FAQ accordion on the About page: hide the default arrow, rotate our + icon when open */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .faq-icon {
+  transform: rotate(45deg);
 }
