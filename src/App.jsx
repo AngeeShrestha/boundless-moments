@@ -10,6 +10,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
 import { API, imgSrc } from './config';
 import sampleItems from './data/sampleItems';
+import usePortfolio from './data/usePortfolio';
 
 import Nav from './components/Nav';
 import Footer from './components/Footer';
@@ -21,7 +22,7 @@ import Contact from './pages/Contact';
 import Admin from './pages/Admin';
 
 // Nav + animated page content + Footer. Lives inside <Router> so it can read the URL.
-function Layout({ items, setItems }) {
+function Layout({ items, setItems, portfolio }) {
   const location = useLocation();
   const isHome = location.pathname === '/';
   const reduceMotion = useReducedMotion(); // respect "reduce motion" system setting
@@ -50,11 +51,11 @@ function Layout({ items, setItems }) {
           >
             <Routes location={location}>
               <Route path="/" element={<Home items={items} />} />
-              <Route path="/portfolio" element={<Portfolio items={items} />} />
+              <Route path="/portfolio" element={<Portfolio projects={portfolio.projects} />} />
               <Route path="/gallery" element={<Gallery items={items} />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
-              <Route path="/admin" element={<Admin items={items} setItems={setItems} />} />
+              <Route path="/admin" element={<Admin items={items} setItems={setItems} portfolio={portfolio} />} />
             </Routes>
           </motion.div>
         </AnimatePresence>
@@ -67,6 +68,7 @@ function Layout({ items, setItems }) {
 
 export default function App() {
   const [items, setItems] = useState(sampleItems());
+  const portfolio = usePortfolio();
 
   useEffect(() => {
     fetch(`${API}/api/gallery`)
@@ -88,7 +90,7 @@ export default function App() {
 
   return (
     <Router>
-      <Layout items={items} setItems={setItems} />
+      <Layout items={items} setItems={setItems} portfolio={portfolio} />
     </Router>
   );
 }

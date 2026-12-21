@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
+import { galleryLink } from '../data/sections';
 
 const explore = [
   { label: 'Home', to: '/' },
@@ -103,7 +104,7 @@ export default function Footer() {
             {services.map(s => (
               <li key={s.label}>
                 <Link
-                  to={`/gallery?tag=${s.tag}`}
+                  to={galleryLink(s.tag)}
                   className="transition hover:text-white"
                 >
                   {s.label}

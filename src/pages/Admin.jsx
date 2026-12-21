@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { API } from '../config';
 import Login from './Login';
 import GalleryManager from './admin/GalleryManager';
+import PortfolioManager from './admin/PortfolioManager';
 import Messages from './admin/Messages';
 
-function AdminPanel({ items, setItems, onLogout }) {
+function AdminPanel({ items, setItems, portfolio, onLogout }) {
   const [tab, setTab] = useState('gallery');
   const navigate = useNavigate();
 
@@ -48,22 +49,31 @@ function AdminPanel({ items, setItems, onLogout }) {
         <button onClick={() => setTab('gallery')} className={tabClass(tab === 'gallery')}>
           Gallery
         </button>
+        <button onClick={() => setTab('portfolio')} className={tabClass(tab === 'portfolio')}>
+          Portfolio
+        </button>
         <button onClick={() => setTab('messages')} className={tabClass(tab === 'messages')}>
           Messages
         </button>
       </div>
 
-      {tab === 'gallery' ? (
+      {tab === 'gallery' && (
         <GalleryManager items={items} setItems={setItems} authFetch={authFetch} />
-      ) : (
-        <Messages authFetch={authFetch} />
       )}
+      {tab === 'portfolio' && (
+        <PortfolioManager
+          projects={portfolio.projects}
+          setOverrides={portfolio.setOverrides}
+          authFetch={authFetch}
+        />
+      )}
+      {tab === 'messages' && <Messages authFetch={authFetch} />}
     </main>
   );
 }
 
 // Shows the login form until there is a token, then the admin panel
-export default function Admin({ items, setItems }) {
+export default function Admin({ items, setItems, portfolio }) {
   const [token, setToken] = useState(localStorage.getItem("token"));
 
   function logout() {
@@ -72,5 +82,5 @@ export default function Admin({ items, setItems }) {
   }
 
   if (!token) return <Login onLogin={setToken} />;
-  return <AdminPanel items={items} setItems={setItems} onLogout={logout} />;
+  return <AdminPanel items={items} setItems={setItems} portfolio={portfolio} onLogout={logout} />;
 }

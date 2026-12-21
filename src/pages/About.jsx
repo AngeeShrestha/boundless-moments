@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import photoA from '../assets/wedding2.jpg';
 import photoB from '../assets/urban1.jpg';
 import photoC from '../assets/citypotraits2.jpg';
+import { galleryLink } from '../data/sections';
 
 /* =====================================================================
    EDIT YOUR DETAILS HERE
@@ -189,7 +190,7 @@ export default function About() {
                     <li key={item} className="flex gap-2"><Check />{item}</li>
                   ))}
                 </ul>
-                <Link to={`/gallery?tag=${s.tag}`} className="mt-6 self-start border-b border-stone-900 pb-0.5 text-xs font-semibold uppercase tracking-[0.2em] text-stone-900">
+                <Link to={galleryLink(s.tag)} className="mt-6 self-start border-b border-stone-900 pb-0.5 text-xs font-semibold uppercase tracking-[0.2em] text-stone-900">
                   See {s.tag.toLowerCase()} photos →
                 </Link>
               </motion.article>

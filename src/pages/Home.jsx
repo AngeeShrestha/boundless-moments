@@ -3,15 +3,7 @@ import { motion } from 'framer-motion';
 
 import heroMain from '../assets/heromain.jpg';
 import heroSide from '../assets/heroside.jpg';
-
-const STORIES = [
-  { tag: 'Wedding', label: 'Weddings' },
-  { tag: 'Portrait', label: 'Portraits' },
-  { tag: 'Urban', label: 'Urban' },
-  { tag: 'Product', label: 'Product' },
-  { tag: 'Event', label: 'Events' },
-  { tag: 'Commercial', label: 'Commercial' },
-];
+import { groupIntoSections, galleryLink } from '../data/sections';
 
 const rise = {
   hidden: { opacity: 0, y: 28 },
@@ -19,11 +11,11 @@ const rise = {
 };
 
 export default function Home({ items }) {
-  // cover photo + count for each story, taken from whatever is in the gallery
-  const stories = STORIES.map(s => {
-    const matches = items.filter(i => (i.tags || []).includes(s.tag));
-    return { ...s, cover: matches[0]?.image, count: matches.length };
-  }).filter(s => s.cover);
+  // one tile per gallery section, using the first photo of each section as its cover
+  const stories = groupIntoSections(items)
+    .map(s => ({ ...s, cover: s.items[0]?.image, count: s.items.length }))
+    .filter(s => s.cover)
+    .slice(0, 6);
 
   const latest = items.slice(0, 8);
 
@@ -146,7 +138,7 @@ export default function Home({ items }) {
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
           {stories.map((s, i) => (
             <motion.div
-              key={s.tag}
+              key={s.key}
               variants={rise}
               initial="hidden"
               whileInView="show"
@@ -154,7 +146,7 @@ export default function Home({ items }) {
               transition={{ duration: 0.7, delay: (i % 3) * 0.12 }}
             >
               <Link
-                to={`/gallery?tag=${s.tag}`}
+                to={galleryLink(s.tag)}
                 className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-stone-200"
               >
                 <img

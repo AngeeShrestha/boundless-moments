@@ -22,6 +22,10 @@ if (!fs.existsSync(contactsFile)) fs.writeFileSync(contactsFile, "[]");
 const galleryFile = path.join("data", "gallery.json");
 if (!fs.existsSync(galleryFile)) fs.writeFileSync(galleryFile, "[]");
 
+// saved portfolio text, e.g. { "wedding": { "title": "...", "description": "..." } }
+const portfolioFile = path.join("data", "portfolio.json");
+if (!fs.existsSync(portfolioFile)) fs.writeFileSync(portfolioFile, "{}");
+
 /* -------------------- UPLOAD SETUP -------------------- */
 
 const uploadsDir = "uploads";
@@ -94,6 +98,11 @@ app.post("/api/contact", (req, res) => {
   fs.writeFileSync(contactsFile, JSON.stringify(existing, null, 2));
 
   res.status(201).json({ message: "Message stored successfully" });
+});
+
+// Saved portfolio titles and descriptions (the site falls back to its defaults for the rest)
+app.get("/api/portfolio", (req, res) => {
+  res.json(JSON.parse(fs.readFileSync(portfolioFile)));
 });
 
 // Get all gallery items
@@ -195,6 +204,43 @@ app.delete("/api/gallery/:id", adminAuth, (req, res) => {
   removeUploadedFile(removed.imageUrl);
 
   res.json({ message: "Item deleted" });
+});
+
+/* -------------------- ADMIN: PORTFOLIO TEXT -------------------- */
+
+// Save the title and description of one portfolio project
+app.put("/api/portfolio/:key", adminAuth, (req, res) => {
+  const key = req.params.key;
+  if (!/^[a-z0-9-]{1,40}$/.test(key)) {
+    return res.status(400).json({ message: "Invalid project key" });
+  }
+
+  const title = String(req.body.title ?? "").trim();
+  const description = String(req.body.description ?? "").trim();
+
+  if (!title || !description) {
+    return res.status(400).json({ message: "Title and description are required" });
+  }
+  if (title.length > 80 || description.length > 400) {
+    return res.status(400).json({ message: "Text is too long" });
+  }
+
+  const data = JSON.parse(fs.readFileSync(portfolioFile));
+  if (!(key in data) && Object.keys(data).length >= 50) {
+    return res.status(400).json({ message: "Too many portfolio entries" });
+  }
+
+  data[key] = { title, description };
+  fs.writeFileSync(portfolioFile, JSON.stringify(data, null, 2));
+  res.json(data[key]);
+});
+
+// Reset one portfolio project back to its default text
+app.delete("/api/portfolio/:key", adminAuth, (req, res) => {
+  const data = JSON.parse(fs.readFileSync(portfolioFile));
+  delete data[req.params.key];
+  fs.writeFileSync(portfolioFile, JSON.stringify(data, null, 2));
+  res.json({ message: "Reset to default" });
 });
 
 /* -------------------- ADMIN: MESSAGES INBOX -------------------- */
