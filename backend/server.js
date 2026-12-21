@@ -56,14 +56,29 @@ const upload = multer({
   },
 });
 
+// delete an uploaded image file (ignores external URLs and sample images)
+function removeUploadedFile(imageUrl) {
+  if (imageUrl?.startsWith("/uploads/")) {
+    fs.unlink(path.join(uploadsDir, path.basename(imageUrl)), () => {});
+  }
+}
+
 /* -------------------- PUBLIC ROUTES -------------------- */
 
 // Contact form submission
 app.post("/api/contact", (req, res) => {
-  const { name, email, message } = req.body;
+  const name = String(req.body.name || "").trim();
+  const email = String(req.body.email || "").trim();
+  const message = String(req.body.message || "").trim();
 
   if (!name || !email || !message) {
     return res.status(400).json({ message: "All fields required" });
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ message: "Please enter a valid email address" });
+  }
+  if (name.length > 100 || email.length > 200 || message.length > 2000) {
+    return res.status(400).json({ message: "Message is too long" });
   }
 
   const newMessage = {
@@ -108,7 +123,7 @@ app.post("/api/login", (req, res) => {
   res.json({ token });
 });
 
-/* -------------------- ADMIN ROUTES -------------------- */
+/* -------------------- ADMIN: GALLERY -------------------- */
 
 // Add a gallery item (login required, then file upload)
 app.post("/api/gallery", adminAuth, upload.single("image"), (req, res) => {
@@ -137,6 +152,35 @@ app.post("/api/gallery", adminAuth, upload.single("image"), (req, res) => {
   res.status(201).json(newItem);
 });
 
+// Edit a gallery item: change title/tags, and optionally replace the photo
+app.put("/api/gallery/:id", adminAuth, upload.single("image"), (req, res) => {
+  const items = JSON.parse(fs.readFileSync(galleryFile));
+  const item = items.find(i => i._id === req.params.id);
+
+  if (!item) {
+    if (req.file) fs.unlink(req.file.path, () => {});
+    return res.status(404).json({ message: "Item not found" });
+  }
+
+  const { title, category } = req.body;
+
+  if (title !== undefined && !title.trim()) {
+    if (req.file) fs.unlink(req.file.path, () => {});
+    return res.status(400).json({ message: "Title cannot be empty" });
+  }
+
+  if (title !== undefined) item.title = title.trim();
+  if (category !== undefined) item.category = category;
+
+  if (req.file) {
+    removeUploadedFile(item.imageUrl); // delete the old photo from disk
+    item.imageUrl = `/uploads/${req.file.filename}`;
+  }
+
+  fs.writeFileSync(galleryFile, JSON.stringify(items, null, 2));
+  res.json(item);
+});
+
 // Delete a gallery item (and its uploaded image file)
 app.delete("/api/gallery/:id", adminAuth, (req, res) => {
   const items = JSON.parse(fs.readFileSync(galleryFile));
@@ -148,12 +192,30 @@ app.delete("/api/gallery/:id", adminAuth, (req, res) => {
 
   const remaining = items.filter(item => item._id !== req.params.id);
   fs.writeFileSync(galleryFile, JSON.stringify(remaining, null, 2));
-
-  if (removed.imageUrl?.startsWith("/uploads/")) {
-    fs.unlink(path.join(uploadsDir, path.basename(removed.imageUrl)), () => {});
-  }
+  removeUploadedFile(removed.imageUrl);
 
   res.json({ message: "Item deleted" });
+});
+
+/* -------------------- ADMIN: MESSAGES INBOX -------------------- */
+
+// Read all contact messages (newest first)
+app.get("/api/contact", adminAuth, (req, res) => {
+  const messages = JSON.parse(fs.readFileSync(contactsFile));
+  res.json(messages.reverse());
+});
+
+// Delete one contact message
+app.delete("/api/contact/:id", adminAuth, (req, res) => {
+  const messages = JSON.parse(fs.readFileSync(contactsFile));
+  const remaining = messages.filter(m => String(m.id) !== req.params.id);
+
+  if (remaining.length === messages.length) {
+    return res.status(404).json({ message: "Message not found" });
+  }
+
+  fs.writeFileSync(contactsFile, JSON.stringify(remaining, null, 2));
+  res.json({ message: "Message deleted" });
 });
 
 /* -------------------- ERROR HANDLER -------------------- */
