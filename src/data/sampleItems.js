@@ -4,12 +4,12 @@ import city3 from '../assets/citypotraits3.jpg';
 import city4 from '../assets/citypotraits4.jpg';
 
 import event1 from '../assets/event1.jpg';
-import event2 from '../assets/event3.png';
+import event2 from '../assets/event3.jpg';
 
 import commercial1 from '../assets/commercial1.jpg';
 
 import product1 from '../assets/productshoot1.jpg';
-import product2 from '../assets/productshoot2.png';
+import product2 from '../assets/productshoot2.jpg';
 import product3 from '../assets/productshoot3.jpg';
 
 import urban1 from '../assets/urban1.jpg';

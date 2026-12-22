@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
 import heroMain from '../assets/heromain.jpg';
-import heroSide from '../assets/heroside.jpg';
 import { groupIntoSections, galleryLink } from '../data/sections';
 
 const rise = {
@@ -28,7 +27,7 @@ export default function Home({ items }) {
           alt=""
           initial={{ scale: 1.12 }}
           animate={{ scale: 1 }}
-          transition={{ duration: 14, ease: 'easeOut' }}
+          transition={{ duration: 6, ease: 'easeOut' }}
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/60" />
@@ -82,23 +81,6 @@ export default function Home({ items }) {
             </Link>
           </motion.div>
         </div>
-
-        {/* small framed photo, desktop only */}
-        <motion.figure
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 1.1 }}
-          className="absolute bottom-24 right-10 z-10 hidden w-56 lg:block xl:right-16 xl:w-64"
-        >
-          <img
-            src={heroSide}
-            alt="Selected work"
-            className="aspect-[3/4] w-full rounded-lg object-cover shadow-2xl ring-1 ring-white/20"
-          />
-          <figcaption className="mt-3 text-[0.65rem] uppercase tracking-[0.3em] text-white/70">
-            Selected work
-          </figcaption>
-        </motion.figure>
 
         {/* scroll cue */}
         <a

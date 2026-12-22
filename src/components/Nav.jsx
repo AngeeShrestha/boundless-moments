@@ -30,7 +30,7 @@ export default function Nav() {
     <nav
       className={`fixed inset-x-0 top-0 z-30 transition-colors duration-300 ${
         solid
-          ? 'bg-paper-glass text-stone-800 shadow-sm backdrop-blur-lg'
+          ? 'bg-paper-glass text-stone-800 shadow-sm'
           : 'bg-transparent text-white'
       }`}
     >

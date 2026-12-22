@@ -20,12 +20,20 @@
     font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     -webkit-font-smoothing: antialiased;
     background-color: var(--paper);
-    /* soft warm light washing across the page instead of a flat colour */
+  }
+
+  /* soft warm light washing across the page. A fixed layer of its own is cheap to scroll;
+     the old "background-attachment: fixed" made the browser repaint it on every scroll frame */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image:
       radial-gradient(1100px 520px at 8% -8%, rgba(236, 207, 170, 0.45), transparent 60%),
       radial-gradient(900px 480px at 100% 4%, rgba(222, 196, 168, 0.35), transparent 58%),
       radial-gradient(1000px 600px at 50% 110%, rgba(233, 214, 190, 0.5), transparent 60%);
-    background-attachment: fixed;
   }
 
   ::selection {

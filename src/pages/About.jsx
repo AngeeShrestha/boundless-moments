@@ -60,9 +60,9 @@ const PROCESS = [
 ];
 
 const TEAM = [
-  { name: 'Aarav Karki', role: 'Lead photographer · Weddings', bio: 'Started shooting at friends’ weddings and never stopped. Loves golden-hour light and unplanned moments.' },
-  { name: 'Sneha Gurung', role: 'Portraits & editorial', bio: 'Patient behind the lens and good at making camera-shy people relax. Studied visual arts in Kathmandu.' },
-  { name: 'Rohan Thapa', role: 'Commercial & retouching', bio: 'Takes care of product shoots and the final edit, with a sharp eye for colour and detail.' },
+  { name: 'Rijan Shrestha', role: 'Lead photographer · Weddings', bio: 'Started shooting at friends’ weddings and never stopped. Loves golden-hour light and unplanned moments.' },
+  { name: 'Angeela Shrestha', role: 'Portraits & editorial', bio: 'Patient behind the lens and good at making camera-shy people relax. Studied visual arts in Kathmandu.' },
+  { name: 'Neha Bajracharya', role: 'Commercial & retouching', bio: 'Takes care of product shoots and the final edit, with a sharp eye for colour and detail.' },
 ];
 
 const KIT = [
